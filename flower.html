@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You 🌸</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(155deg, #fce4ec 0%, #f3e5f5 55%, #ede7f6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      overflow: hidden;
+    }
+
+    /* ── Floating background particles ─────── */
+    #bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .fp {
+      position: absolute;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(108vh) rotate(0deg);   opacity: 0; }
+      12%  { opacity: .65; }
+      88%  { opacity: .35; }
+      100% { transform: translateY(-8vh)  rotate(200deg); opacity: 0; }
+    }
+
+    /* ── Page wrapper ───────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+      padding: 28px 20px 40px;
+    }
+
+    /* Title */
+    .title {
+      font-size: clamp(1.05rem, 4vw, 1.35rem);
+      letter-spacing: .07em;
+      text-align: center;
+      background: linear-gradient(135deg, #e91e63, #9c27b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fade .9s ease-out .3s forwards;
+    }
+    @keyframes fade { to { opacity: 1; } }
+
+    /* ── Flower scene ───────────────────────── */
+    .scene {
+      position: relative;
+      width: 220px;
+      height: 315px;
+    }
+
+    /* STEM */
+    .stem {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 7px; height: 0;
+      background: linear-gradient(to bottom, #81c784, #2e7d32);
+      border-radius: 4px;
+      overflow: visible;
+      animation: stemGrow 1s ease-out .6s forwards;
+    }
+    @keyframes stemGrow { to { height: 148px; } }
+
+    /* Leaves */
+    .leaf {
+      position: absolute;
+      width: 44px; height: 20px;
+      background: linear-gradient(120deg, #a5d6a7, #388e3c);
+      opacity: 0;
+    }
+    .leaf-l {
+      right: 7px; bottom: 98px;
+      transform-origin: right center;
+      border-radius: 50% 0 50% 50%;
+      animation: leafL .5s ease-out 1.7s forwards;
+    }
+    .leaf-r {
+      left: 7px; bottom: 62px;
+      transform-origin: left center;
+      border-radius: 0 50% 50% 50%;
+      animation: leafR .5s ease-out 1.95s forwards;
+    }
+    @keyframes leafL {
+      from { opacity: 0; transform: scaleX(0) rotate(-15deg); }
+      to   { opacity: 1; transform: scaleX(1) rotate(-15deg); }
+    }
+    @keyframes leafR {
+      from { opacity: 0; transform: scaleX(0) rotate(15deg); }
+      to   { opacity: 1; transform: scaleX(1) rotate(15deg); }
+    }
+
+    /* ── Flower head (190 × 190) ─────────────── */
+    .flower {
+      position: absolute;
+      top: 8px; left: 50%;
+      transform: translateX(-50%);
+      width: 190px; height: 190px;
+      animation: sway 4s ease-in-out 5.2s infinite;
+    }
+    @keyframes sway {
+      0%,100% { transform: translateX(-50%) rotate(0deg);   }
+      30%     { transform: translateX(-50%) rotate(2.5deg); }
+      70%     { transform: translateX(-50%) rotate(-2.5deg);}
+    }
+
+    /* Petal wrapper — sets the angle */
+    .pw {
+      position: absolute;
+      width: 52px; height: 78px;
+      left: calc(50% - 26px);
+      top:  calc(50% - 78px);
+      transform-origin: center bottom;
+    }
+    /* Petal inner — blooms from scale 0 */
+    .pi {
+      width: 100%; height: 100%;
+      border-radius: 50% 50% 25% 25%;
+      transform: scale(0);
+      transform-origin: center bottom;
+      opacity: 0;
+    }
+
+    /* Angles */
+    .pw:nth-child(1) { transform: rotate(0deg); }
+    .pw:nth-child(2) { transform: rotate(45deg); }
+    .pw:nth-child(3) { transform: rotate(90deg); }
+    .pw:nth-child(4) { transform: rotate(135deg); }
+    .pw:nth-child(5) { transform: rotate(180deg); }
+    .pw:nth-child(6) { transform: rotate(225deg); }
+    .pw:nth-child(7) { transform: rotate(270deg); }
+    .pw:nth-child(8) { transform: rotate(315deg); }
+
+    /* Alternating petal colours */
+    .pw:nth-child(odd)  .pi { background: linear-gradient(to top, #e91e63, #f8bbd0); }
+    .pw:nth-child(even) .pi { background: linear-gradient(to top, #ec407a, #fce4ec); }
+
+    /* Staggered bloom */
+    .pw:nth-child(1) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 2.4s  forwards; }
+    .pw:nth-child(2) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 2.6s  forwards; }
+    .pw:nth-child(3) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 2.8s  forwards; }
+    .pw:nth-child(4) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 3.0s  forwards; }
+    .pw:nth-child(5) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 3.2s  forwards; }
+    .pw:nth-child(6) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 3.4s  forwards; }
+    .pw:nth-child(7) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 3.6s  forwards; }
+    .pw:nth-child(8) .pi { animation: bloom .65s cubic-bezier(.34,1.56,.64,1) 3.8s  forwards; }
+
+    @keyframes bloom {
+      from { opacity: 1; transform: scale(0); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Flower centre — golden pistil */
+    .center {
+      position: absolute;
+      width: 56px; height: 56px;
+      top:  calc(50% - 28px);
+      left: calc(50% - 28px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9c4, #fdd835, #f9a825);
+      box-shadow: 0 0 18px #fdd83566, 0 0 36px #fdd83533;
+      z-index: 2;
+      transform: scale(0); opacity: 0;
+      cursor: pointer;
+      animation:
+        centerPop .5s cubic-bezier(.34,1.56,.64,1) 2.15s forwards,
+        glow 2.5s ease-in-out 5s infinite;
+    }
+    @keyframes centerPop {
+      from { opacity: 0; transform: scale(0); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes glow {
+      0%,100% { box-shadow: 0 0 18px #fdd83566, 0 0 36px #fdd83533; }
+      50%     { box-shadow: 0 0 30px #fdd835cc, 0 0 55px #fdd83566; }
+    }
+
+    /* Sparkles */
+    .sp {
+      position: absolute;
+      width: 7px; height: 7px;
+      background: rgba(255,249,196,.85);
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle 1.9s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(0); }
+      50%     { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Message ─────────────────────────────── */
+    .msg {
+      color: #880e4f;
+      font-size: clamp(.9rem, 3.5vw, 1.05rem);
+      text-align: center;
+      line-height: 1.75;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: slideUp .9s ease-out 5.5s forwards;
+    }
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Button ──────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #e91e63, #c2185b);
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 30px;
+      border-radius: 50px;
+      font-family: Georgia, serif;
+      font-size: clamp(.9rem, 3.5vw, 1rem);
+      letter-spacing: .05em;
+      box-shadow: 0 6px 24px rgba(233,30,99,.4);
+      opacity: 0;
+      transform: translateY(14px) scale(.92);
+      animation:
+        btnPop  .8s cubic-bezier(.34,1.56,.64,1) 6.1s forwards,
+        btnGlow 2s ease-in-out 7.2s infinite;
+      -webkit-tap-highlight-color: transparent;
+      transition: filter .15s;
+    }
+    .btn:active { filter: brightness(1.18); }
+    @keyframes btnPop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes btnGlow {
+      0%,100% { box-shadow: 0 6px 24px rgba(233,30,99,.4); }
+      50%     { box-shadow: 0 8px 34px rgba(233,30,99,.75); }
+    }
+
+    .yt { width: 22px; height: 22px; fill: #fff; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<div class="page">
+  <p class="title">✨ Something just for you ✨</p>
+
+  <div class="scene">
+    <!-- Stem with leaves -->
+    <div class="stem">
+      <div class="leaf leaf-l"></div>
+      <div class="leaf leaf-r"></div>
+    </div>
+
+    <!-- Flower head -->
+    <div class="flower">
+      <!-- 8 petals -->
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+      <div class="pw"><div class="pi"></div></div>
+
+      <!-- Golden centre -->
+      <div class="center" id="ctr"></div>
+
+      <!-- Sparkles -->
+      <div class="sp" style="top:10px;left:28px;animation-delay:4.7s;animation-duration:1.6s"></div>
+      <div class="sp" style="top:7px;left:150px;animation-delay:5.3s;animation-duration:2.1s"></div>
+      <div class="sp" style="top:167px;left:20px;animation-delay:5.0s;animation-duration:1.9s"></div>
+      <div class="sp" style="top:163px;left:153px;animation-delay:5.6s;animation-duration:1.7s"></div>
+      <div class="sp" style="top:92px;left:4px;animation-delay:5.9s;animation-duration:2.2s"></div>
+      <div class="sp" style="top:89px;left:178px;animation-delay:6.2s;animation-duration:1.5s"></div>
+    </div>
+  </div>
+
+  <p class="msg">This made me think of you 🌸<br>I hope it makes you smile 💕</p>
+
+  <a class="btn"
+     href="https://youtu.be/JXAP2nChOjM?si=KBUZBJV2YZL6YpOk"
+     target="_blank" rel="noopener noreferrer">
+    <svg class="yt" viewBox="0 0 24 24">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12
+               3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0
+               12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505
+               9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24
+               12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+    </svg>
+    Press play — it's for you ♡
+  </a>
+</div>
+
+<script>
+  // Floating background particles
+  const bg = document.getElementById('bg');
+  const pool = ['💕','🌸','✨','💖','🌷','💗','🌺','⭐','🦋'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('span');
+    el.className = 'fp';
+    el.textContent = pool[i % pool.length];
+    Object.assign(el.style, {
+      left:              (Math.random() * 100) + 'vw',
+      fontSize:          (9 + Math.random() * 11) + 'px',
+      animationDuration: (7 + Math.random() * 10) + 's',
+      animationDelay:    (Math.random() * 15) + 's',
+    });
+    bg.appendChild(el);
+  }
+
+  // Tap the golden centre for a little bounce
+  const ctr = document.getElementById('ctr');
+  ctr.addEventListener('click', () => {
+    ctr.style.transition = 'transform .25s cubic-bezier(.34,1.56,.64,1)';
+    ctr.style.transform  = 'scale(1.3) rotate(30deg)';
+    setTimeout(() => {
+      ctr.style.transform = 'scale(1) rotate(0deg)';
+    }, 260);
+  });
+</script>
+</body>
+</html>
