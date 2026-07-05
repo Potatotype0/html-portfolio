@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Good Luck Abeer!</title>
+<style>
+  :root {
+    --pink: #ffd6e8;
+    --lavender: #e0d4ff;
+    --card: #fff8fb;
+    --ink: #5b4b6b;
+    --accent: #ff7fa8;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #ffe3ef 0%, var(--pink) 35%, var(--lavender) 100%);
+    overflow: hidden;
+    position: relative;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* twinkling stars */
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* floating hearts */
+  .heart {
+    position: absolute;
+    bottom: -10%;
+    font-size: 20px;
+    animation: float-up linear infinite;
+    opacity: 0.85;
+    z-index: 0;
+    pointer-events: none;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    100% { transform: translateY(-115vh) translateX(var(--drift, 20px)) rotate(25deg); opacity: 0; }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 380px);
+    background: var(--card);
+    border-radius: 28px;
+    padding: clamp(20px, 6vw, 32px) clamp(18px, 5vw, 28px) 28px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(120, 70, 110, 0.25);
+    border: 3px solid #ffffffaa;
+  }
+
+  h1 {
+    font-size: clamp(1.3rem, 6vw, 1.7rem);
+    color: var(--ink);
+    margin: 4px 0 2px;
+  }
+
+  h1 .name {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: #8a7a99;
+    font-size: clamp(0.85rem, 3.6vw, 0.98rem);
+    margin: 0 0 10px;
+  }
+
+  /* ---- CAT ---- */
+  .stage {
+    position: relative;
+    width: 200px;
+    height: 190px;
+    margin: 6px auto 8px;
+  }
+
+  .cat {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 150px;
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-6px); }
+  }
+
+  .tail {
+    position: absolute;
+    left: -18px;
+    bottom: 6px;
+    width: 14px;
+    height: 60px;
+    background: #f6a76a;
+    border-radius: 20px;
+    transform-origin: bottom center;
+    animation: swish 1.8s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes swish {
+    0%, 100% { transform: rotate(-18deg); }
+    50% { transform: rotate(22deg); }
+  }
+
+  .body {
+    position: absolute;
+    bottom: 0;
+    left: 20px;
+    width: 120px;
+    height: 90px;
+    background: #f8b878;
+    border-radius: 50% 50% 45% 45%;
+    z-index: 1;
+    box-shadow: inset -8px -10px 0 rgba(0,0,0,0.05);
+  }
+
+  .belly {
+    position: absolute;
+    bottom: 0;
+    left: 45px;
+    width: 70px;
+    height: 55px;
+    background: #fff3e2;
+    border-radius: 50% 50% 45% 45%;
+    z-index: 2;
+  }
+
+  .head {
+    position: absolute;
+    top: 0;
+    left: 30px;
+    width: 100px;
+    height: 90px;
+    background: #f8b878;
+    border-radius: 50%;
+    z-index: 3;
+    box-shadow: inset -6px -8px 0 rgba(0,0,0,0.05);
+  }
+
+  .ear {
+    position: absolute;
+    top: -18px;
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-bottom: 38px solid #f8b878;
+    z-index: 2;
+  }
+  .ear.left { left: 2px; transform: rotate(-18deg); }
+  .ear.right { right: 2px; transform: rotate(18deg); }
+  .ear::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: -12px;
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 20px solid #ffd9b0;
+  }
+
+  .face {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    width: 100%;
+    z-index: 4;
+  }
+
+  .eyes {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+  }
+
+  .eye {
+    width: 12px;
+    height: 14px;
+    background: var(--ink);
+    border-radius: 50%;
+    animation: blink 3.6s infinite;
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  .nose {
+    width: 9px;
+    height: 7px;
+    background: #ff8fae;
+    border-radius: 50%;
+    margin: 5px auto 0;
+  }
+
+  .mouth {
+    width: 20px;
+    height: 10px;
+    margin: 2px auto 0;
+    border-bottom: 2.5px solid var(--ink);
+    border-left: 2.5px solid var(--ink);
+    border-radius: 0 0 0 10px;
+    position: relative;
+    left: -6px;
+  }
+  .mouth::after {
+    content: "";
+    position: absolute;
+    right: -20px;
+    top: 0;
+    width: 20px;
+    height: 10px;
+    border-bottom: 2.5px solid var(--ink);
+    border-right: 2.5px solid var(--ink);
+    border-radius: 0 0 10px 0;
+  }
+
+  .blush {
+    position: absolute;
+    top: 8px;
+    width: 14px;
+    height: 8px;
+    background: #ff9db8;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+  .blush.left { left: -4px; }
+  .blush.right { right: -4px; }
+
+  .whiskers span {
+    position: absolute;
+    height: 1.5px;
+    width: 28px;
+    background: #c98a4f;
+    top: 44px;
+  }
+  .whiskers span:nth-child(1) { left: -30px; transform: rotate(-6deg); }
+  .whiskers span:nth-child(2) { left: -30px; top: 50px; }
+  .whiskers span:nth-child(3) { right: -30px; transform: rotate(6deg); }
+  .whiskers span:nth-child(4) { right: -30px; top: 50px; }
+
+  .paw {
+    position: absolute;
+    bottom: 6px;
+    right: -6px;
+    width: 30px;
+    height: 34px;
+    background: #f8b878;
+    border-radius: 50% 50% 40% 40%;
+    z-index: 5;
+    transform-origin: bottom center;
+    animation: wave 1.4s ease-in-out infinite;
+    box-shadow: inset -3px -4px 0 rgba(0,0,0,0.06);
+  }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-30deg); }
+    50% { transform: rotate(6deg); }
+    75% { transform: rotate(-20deg); }
+  }
+
+  .paw.still {
+    position: absolute;
+    bottom: 2px;
+    left: -2px;
+    width: 30px;
+    height: 30px;
+    background: #f8b878;
+    border-radius: 50% 50% 40% 40%;
+    z-index: 0;
+  }
+
+  .sign {
+    position: absolute;
+    top: -34px;
+    right: -46px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    white-space: nowrap;
+    animation: bob 2.6s ease-in-out infinite;
+  }
+  .sign::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 14px;
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #fff;
+  }
+
+  .pep-talk {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    font-size: clamp(0.9rem, 3.8vw, 1.02rem);
+    font-weight: 600;
+    padding: 6px 4px 2px;
+  }
+
+  button.tap-btn {
+    margin-top: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: clamp(0.95rem, 4vw, 1.05rem);
+    font-weight: 700;
+    padding: 13px 22px;
+    border-radius: 999px;
+    box-shadow: 0 10px 20px rgba(255, 127, 168, 0.4);
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  button.tap-btn:active {
+    transform: scale(0.94);
+  }
+
+  .confetti-piece {
+    position: fixed;
+    top: -10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    z-index: 10;
+    pointer-events: none;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    to {
+      transform: translateY(100vh) rotate(540deg);
+      opacity: 0;
+    }
+  }
+
+  .jump {
+    animation: jump 0.55s ease-in-out !important;
+  }
+  @keyframes jump {
+    0% { transform: translateX(-50%) translateY(0); }
+    35% { transform: translateX(-50%) translateY(-30px) rotate(-4deg); }
+    60% { transform: translateX(-50%) translateY(-30px) rotate(4deg); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  footer {
+    margin-top: 14px;
+    font-size: 0.72rem;
+    color: #b09cc0;
+  }
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky"></div>
+
+<div class="card">
+  <h1>You've got this, <span class="name">Abeer</span>! 🌸</h1>
+  <p class="subtitle">Your exam buddy believes in you 100%</p>
+
+  <div class="stage">
+    <div class="cat" id="cat">
+      <div class="tail"></div>
+      <div class="body"></div>
+      <div class="belly"></div>
+      <div class="paw still"></div>
+      <div class="paw">
+        <div class="sign">GO ABEER!</div>
+      </div>
+      <div class="head">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="blush left"></div>
+        <div class="blush right"></div>
+        <div class="face">
+          <div class="whiskers">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="eyes">
+            <div class="eye"></div>
+            <div class="eye"></div>
+          </div>
+          <div class="nose"></div>
+          <div class="mouth"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="pep-talk" id="pepTalk">Tap the button — this cat has a pep talk for you 🐾</p>
+  <button class="tap-btn" id="tapBtn">Cheer me up! 🐱💕</button>
+
+  <footer>Made with 🐾 for Abeer's exam day</footer>
+</div>
+
+<script>
+  // twinkling stars
+  const sky = document.getElementById('sky');
+  const starCount = 22;
+  for (let i = 0; i < starCount; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 60 + 'vh';
+    s.style.animationDelay = (Math.random() * 2.4) + 's';
+    sky.appendChild(s);
+  }
+
+  // floating hearts
+  const heartEmojis = ['💗', '🌸', '⭐', '💫'];
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+    h.style.animationDuration = (6 + Math.random() * 5) + 's';
+    h.style.fontSize = (14 + Math.random() * 14) + 'px';
+    sky.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+  setInterval(spawnHeart, 700);
+  for (let i = 0; i < 6; i++) setTimeout(spawnHeart, i * 300);
+
+  // pep talk messages
+  const messages = [
+    "Deep breath, Abeer. You've prepared for this — now go show it! 💪",
+    "Every page you studied is in there. Trust yourself. 📖✨",
+    "You don't need luck, you need confidence — and you've got both! 🍀",
+    "Meow-velous things happen to those who believe in themselves 🐱",
+    "Whatever the question, you've got the answer. Go get it! 🎯",
+    "One exam won't define you — but it WILL be a great story after you ace it 🏆",
+    "This cat is purring with pride already. You're going to do great. 😻",
+    "Slow breaths, steady hands, sharp mind. You are ready, Abeer. 🌟",
+    "Nervous is normal. Ready is what you actually are. Go shine! ✨",
+    "Abeer + effort + focus = exam. WON. 🐾🎉"
+  ];
+
+  const cat = document.getElementById('cat');
+  const pepTalk = document.getElementById('pepTalk');
+  const btn = document.getElementById('tapBtn');
+  let lastIndex = -1;
+
+  function confettiBurst() {
+    const colors = ['#ff7fa8', '#ffd6e8', '#e0d4ff', '#ffe999', '#a6e3d9'];
+    for (let i = 0; i < 26; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (1.6 + Math.random() * 1.2) + 's';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3200);
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * messages.length);
+    } while (idx === lastIndex && messages.length > 1);
+    lastIndex = idx;
+
+    pepTalk.style.opacity = 0;
+    setTimeout(() => {
+      pepTalk.textContent = messages[idx];
+      pepTalk.style.opacity = 1;
+    }, 150);
+
+    cat.classList.remove('jump');
+    void cat.offsetWidth;
+    cat.classList.add('jump');
+
+    confettiBurst();
+
+    if (navigator.vibrate) navigator.vibrate(35);
+  });
+
+  pepTalk.style.transition = 'opacity 0.15s ease';
+</script>
+
+</body>
+</html>
