@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Cheer up, Roaa! 💛</title>
+<style>
+  /* ============================================================
+     EASY-TO-EDIT SETTINGS
+     (color variables + the messages list are down in the JS too —
+     search for "EDITABLE SETTINGS" in the <script> below)
+     ============================================================ */
+  :root {
+    --yellow: #FFD93D;
+    --baby-blue: #A7D8F0;
+    --cream: #FFF8E7;
+    --white: #FFFFFF;
+    --ink: #6b5b3d;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Trebuchet MS', Verdana, sans-serif;
+    background: var(--cream);
+    touch-action: manipulation;
+  }
+
+  #sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, var(--baby-blue) 0%, #cdeaf7 35%, var(--yellow) 100%);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* ---------- stars / sparkles ---------- */
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--white);
+    opacity: 0.85;
+    animation: twinkle 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.7); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* ---------- clouds ---------- */
+  .cloud {
+    position: absolute;
+    background: var(--white);
+    border-radius: 50%;
+    opacity: 0.85;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+    pointer-events: none;
+  }
+  .cloud-group {
+    position: absolute;
+    animation: drift linear infinite;
+    pointer-events: none;
+  }
+  @keyframes drift {
+    from { transform: translateX(-20vw); }
+    to { transform: translateX(120vw); }
+  }
+
+  /* ---------- headline ---------- */
+  .headline-wrap {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #headline {
+    font-family: 'Comic Sans MS', 'Bradley Hand', 'Segoe Print', cursive, sans-serif;
+    font-size: clamp(1.6rem, 6.5vw, 3.2rem);
+    color: #a6790c;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.6), 0 0 18px rgba(255,217,61,0.5);
+    margin: 0;
+    line-height: 1.2;
+  }
+  #headline .letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(18px) rotate(-6deg) scale(0.6);
+    animation: letterPop 0.55s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes letterPop {
+    to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  }
+  #headline .letter.wiggle {
+    animation: letterPop 0.55s cubic-bezier(.34,1.56,.64,1) forwards, wiggle 3.2s ease-in-out 1.2s infinite;
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50% { transform: rotate(3deg) translateY(-3px); }
+  }
+
+  /* ---------- rotating messages ---------- */
+  #message-wrap {
+    position: absolute;
+    top: 24%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88%;
+    max-width: 480px;
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #message {
+    display: inline-block;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(2px);
+    padding: 0.5em 1em;
+    border-radius: 999px;
+    font-size: clamp(1rem, 3.6vw, 1.35rem);
+    color: var(--ink);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  #message.show { opacity: 1; }
+
+  /* ---------- ground / grass hint ---------- */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 14%;
+    background: linear-gradient(180deg, rgba(255,217,61,0.0), rgba(255,217,61,0.55));
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* ---------- critters ---------- */
+  .critter {
+    position: absolute;
+    bottom: 6%;
+    opacity: 0;
+    transform: translateY(40px) scale(0.5);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.34,1.56,.64,1);
+    z-index: 10;
+  }
+  .critter.in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .critter-bounce {
+    animation: bounce 2.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    45% { transform: translateY(-14px) scaleY(1.03); }
+    55% { transform: translateY(-14px) scaleY(1.03); }
+    75% { transform: translateY(0) scaleY(0.96); }
+  }
+  .critter.jump {
+    animation: happyJump 0.6s ease-out;
+  }
+  @keyframes happyJump {
+    0% { transform: translateY(0); }
+    35% { transform: translateY(-46px) rotate(-6deg); }
+    60% { transform: translateY(-46px) rotate(6deg); }
+    100% { transform: translateY(0) rotate(0); }
+  }
+  .tail {
+    transform-origin: 90% 90%;
+    animation: wag 0.9s ease-in-out infinite;
+  }
+  @keyframes wag {
+    0%, 100% { transform: rotate(-14deg); }
+    50% { transform: rotate(18deg); }
+  }
+  .ear {
+    transform-origin: 50% 100%;
+    animation: earFlop 3.4s ease-in-out infinite;
+  }
+  @keyframes earFlop {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-6deg); }
+  }
+
+  /* ---------- floating hearts / sparkles ---------- */
+  .floaty {
+    position: absolute;
+    bottom: -5%;
+    pointer-events: none;
+    z-index: 15;
+    animation: floatUp linear forwards;
+    opacity: 0.9;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.95; }
+    90% { opacity: 0.8; }
+    100% { transform: translateY(-115vh) translateX(var(--drift, 20px)) rotate(20deg); opacity: 0; }
+  }
+
+  /* ---------- confetti ---------- */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    z-index: 50;
+    pointer-events: none;
+    animation: confettiFall ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--cx), var(--cy)) rotate(var(--cr)); opacity: 0; }
+  }
+
+  /* ---------- hint + music button ---------- */
+  #hint {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.85rem;
+    color: #7a6a45;
+    opacity: 0.75;
+    z-index: 20;
+    pointer-events: none;
+    animation: fadeHint 2.5s ease-in-out infinite;
+  }
+  @keyframes fadeHint {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.85; }
+  }
+
+  #musicBtn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 60;
+    background: rgba(255,255,255,0.75);
+    border: none;
+    border-radius: 999px;
+    width: 46px;
+    height: 46px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  #musicBtn:active { transform: scale(0.92); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .critter-bounce, .tail, .ear, #headline .letter.wiggle, #hint, .cloud-group { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="sky">
+  <div id="stars"></div>
+  <div id="clouds"></div>
+
+  <div class="headline-wrap">
+    <h1 id="headline"></h1>
+  </div>
+
+  <div id="message-wrap">
+    <span id="message"></span>
+  </div>
+
+  <div id="critters"></div>
+  <div id="floaties"></div>
+  <div id="ground"></div>
+
+  <div id="hint">✨ tap anywhere for confetti ✨</div>
+</div>
+
+<button id="musicBtn" title="Toggle gentle music">🔇</button>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     EDITABLE SETTINGS — change these freely!
+     ============================================================ */
+  var NAME = "Roaa";
+
+  var COLORS = {
+    yellow: "#FFD93D",
+    babyBlue: "#A7D8F0",
+    cream: "#FFF8E7",
+    white: "#FFFFFF"
+  };
+
+  var MESSAGES = [
+    "You've got this",
+    "Better days are coming",
+    "Someone's rooting for you",
+    "You are so loved",
+    "Take a deep breath, you're doing great",
+    "Sending you a big virtual hug"
+  ];
+
+  var HEADLINE_TEXT = "Cheer up, " + NAME + "! 💛";
+  /* ============================================================ */
+
+  var sky = document.getElementById("sky");
+  var starsWrap = document.getElementById("stars");
+  var cloudsWrap = document.getElementById("clouds");
+  var crittersWrap = document.getElementById("critters");
+  var floatiesWrap = document.getElementById("floaties");
+  var headlineEl = document.getElementById("headline");
+  var messageEl = document.getElementById("message");
+
+  /* ---------- build headline letter by letter ---------- */
+  function buildHeadline() {
+    headlineEl.innerHTML = "";
+    var delay = 0;
+    for (var i = 0; i < HEADLINE_TEXT.length; i++) {
+      var ch = HEADLINE_TEXT[i];
+      var span = document.createElement("span");
+      span.className = "letter" + (Math.random() < 0.5 ? " wiggle" : "");
+      span.style.animationDelay = delay + "s" + (span.classList.contains("wiggle") ? ", " + (1.2 + Math.random()) + "s" : "");
+      span.textContent = ch === " " ? " " : ch;
+      headlineEl.appendChild(span);
+      delay += 0.07;
+    }
+  }
+
+  /* ---------- twinkling stars ---------- */
+  function buildStars(count) {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement("div");
+      s.className = "star";
+      var size = 2 + Math.random() * 3;
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      s.style.left = Math.random() * 100 + "%";
+      s.style.top = Math.random() * 55 + "%";
+      s.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+      s.style.animationDuration = (2 + Math.random() * 2.5).toFixed(2) + "s";
+      frag.appendChild(s);
+    }
+    starsWrap.appendChild(frag);
+  }
+
+  /* ---------- drifting cloud clusters ---------- */
+  function makeCloudGroup(topPct, scale, duration, delay) {
+    var group = document.createElement("div");
+    group.className = "cloud-group";
+    group.style.top = topPct + "%";
+    group.style.left = "0";
+    group.style.animationDuration = duration + "s";
+    group.style.animationDelay = delay + "s";
+
+    var puffs = [
+      { x: 0, y: 10, w: 60, h: 40 },
+      { x: 35, y: 0, w: 70, h: 46 },
+      { x: 75, y: 14, w: 50, h: 34 },
+      { x: 20, y: 22, w: 55, h: 30 }
+    ];
+    puffs.forEach(function (p) {
+      var puff = document.createElement("div");
+      puff.className = "cloud";
+      puff.style.left = (p.x * scale) + "px";
+      puff.style.top = (p.y * scale) + "px";
+      puff.style.width = (p.w * scale) + "px";
+      puff.style.height = (p.h * scale) + "px";
+      group.appendChild(puff);
+    });
+    cloudsWrap.appendChild(group);
+  }
+
+  function buildClouds() {
+    makeCloudGroup(8, 1.4, 55, 0);
+    makeCloudGroup(18, 1.0, 42, -14);
+    makeCloudGroup(4, 0.8, 65, -30);
+  }
+
+  /* ---------- SVG critters (fox & dog, chibi style) ---------- */
+  function svgFox() {
+    return (
+      '<svg viewBox="0 0 120 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+        // tail
+        '<g class="tail"><ellipse cx="18" cy="70" rx="16" ry="9" fill="#F2A65A" transform="rotate(-25 18 70)"/>' +
+        '<ellipse cx="10" cy="72" rx="7" ry="4" fill="#FFF8E7" transform="rotate(-25 10 72)"/></g>' +
+        // body
+        '<ellipse cx="60" cy="72" rx="30" ry="22" fill="#F2A65A"/>' +
+        '<ellipse cx="60" cy="80" rx="18" ry="11" fill="#FFF8E7"/>' +
+        // ears
+        '<g class="ear"><polygon points="35,30 25,5 50,25" fill="#F2A65A"/><polygon points="37,26 32,12 46,24" fill="#FBD3A2"/></g>' +
+        '<g class="ear"><polygon points="85,30 95,5 70,25" fill="#F2A65A"/><polygon points="83,26 88,12 74,24" fill="#FBD3A2"/></g>' +
+        // head
+        '<circle cx="60" cy="42" r="26" fill="#F2A65A"/>' +
+        '<path d="M45,50 Q60,66 75,50 Q75,62 60,64 Q45,62 45,50 Z" fill="#FFF8E7"/>' +
+        // cheeks
+        '<circle cx="42" cy="46" r="5" fill="#FFC9A0" opacity="0.7"/>' +
+        '<circle cx="78" cy="46" r="5" fill="#FFC9A0" opacity="0.7"/>' +
+        // eyes
+        '<circle cx="50" cy="38" r="3.4" fill="#5a3d2b"/>' +
+        '<circle cx="70" cy="38" r="3.4" fill="#5a3d2b"/>' +
+        '<circle cx="51" cy="37" r="1" fill="#fff"/>' +
+        '<circle cx="71" cy="37" r="1" fill="#fff"/>' +
+        // nose
+        '<ellipse cx="60" cy="49" rx="4" ry="3" fill="#5a3d2b"/>' +
+      '</svg>'
+    );
+  }
+
+  function svgDog() {
+    return (
+      '<svg viewBox="0 0 120 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+        // tail
+        '<g class="tail"><ellipse cx="102" cy="66" rx="14" ry="8" fill="#D8B48A" transform="rotate(25 102 66)"/></g>' +
+        // body
+        '<ellipse cx="60" cy="74" rx="28" ry="20" fill="#E8C39E"/>' +
+        '<ellipse cx="60" cy="82" rx="16" ry="10" fill="#FFF8E7"/>' +
+        // ears (floppy)
+        '<g class="ear"><ellipse cx="30" cy="34" rx="10" ry="18" fill="#C9986A" transform="rotate(-15 30 34)"/></g>' +
+        '<g class="ear"><ellipse cx="90" cy="34" rx="10" ry="18" fill="#C9986A" transform="rotate(15 90 34)"/></g>' +
+        // head
+        '<circle cx="60" cy="42" r="25" fill="#E8C39E"/>' +
+        '<ellipse cx="60" cy="52" rx="15" ry="11" fill="#FFF8E7"/>' +
+        // cheeks
+        '<circle cx="43" cy="46" r="5" fill="#FFC9A0" opacity="0.6"/>' +
+        '<circle cx="77" cy="46" r="5" fill="#FFC9A0" opacity="0.6"/>' +
+        // eyes
+        '<circle cx="50" cy="38" r="3.4" fill="#4a3626"/>' +
+        '<circle cx="70" cy="38" r="3.4" fill="#4a3626"/>' +
+        '<circle cx="51" cy="37" r="1" fill="#fff"/>' +
+        '<circle cx="71" cy="37" r="1" fill="#fff"/>' +
+        // nose
+        '<circle cx="60" cy="50" r="4.5" fill="#4a3626"/>' +
+      '</svg>'
+    );
+  }
+
+  var CRITTER_TEMPLATES = [svgFox, svgDog];
+
+  function buildCritters() {
+    var positions = [10, 27, 44, 61, 78];
+    var sizes = [78, 92, 84, 96, 80];
+    positions.forEach(function (leftPct, i) {
+      var el = document.createElement("div");
+      el.className = "critter";
+      el.style.left = leftPct + "%";
+      var size = sizes[i];
+      el.style.width = size + "px";
+      el.style.height = (size * 100 / 120) + "px";
+      var inner = document.createElement("div");
+      inner.className = "critter-bounce";
+      inner.style.width = "100%";
+      inner.style.height = "100%";
+      inner.style.animationDelay = (i * 0.35).toFixed(2) + "s";
+      inner.innerHTML = CRITTER_TEMPLATES[i % 2]();
+      el.appendChild(inner);
+      crittersWrap.appendChild(el);
+
+      setTimeout(function () {
+        el.classList.add("in");
+      }, 400 + i * 260);
+    });
+  }
+
+  function jumpCritters() {
+    var els = crittersWrap.querySelectorAll(".critter");
+    els.forEach(function (el, i) {
+      setTimeout(function () {
+        el.classList.remove("jump");
+        void el.offsetWidth;
+        el.classList.add("jump");
+        setTimeout(function () { el.classList.remove("jump"); }, 650);
+      }, i * 70);
+    });
+  }
+
+  /* ---------- rotating messages ---------- */
+  var msgIndex = 0;
+  function showNextMessage() {
+    messageEl.classList.remove("show");
+    setTimeout(function () {
+      messageEl.textContent = MESSAGES[msgIndex % MESSAGES.length];
+      msgIndex++;
+      messageEl.classList.add("show");
+    }, 400);
+  }
+  function startMessageLoop() {
+    showNextMessage();
+    setInterval(showNextMessage, 3400);
+  }
+
+  /* ---------- floating hearts / sparkles ---------- */
+  var FLOATY_GLYPHS = ["💛", "💙", "✨", "⭐"];
+  var floatyCount = 0;
+  var MAX_FLOATIES = 14;
+
+  function spawnFloaty() {
+    if (floatyCount >= MAX_FLOATIES) return;
+    floatyCount++;
+    var el = document.createElement("div");
+    el.className = "floaty";
+    el.textContent = FLOATY_GLYPHS[Math.floor(Math.random() * FLOATY_GLYPHS.length)];
+    var startLeft = Math.random() * 100;
+    var drift = (Math.random() * 160 - 80).toFixed(0) + "px";
+    var duration = (7 + Math.random() * 5).toFixed(2);
+    var size = (0.9 + Math.random() * 1.1).toFixed(2);
+    el.style.left = startLeft + "%";
+    el.style.fontSize = size + "rem";
+    el.style.setProperty("--drift", drift);
+    el.style.animationDuration = duration + "s";
+    floatiesWrap.appendChild(el);
+    el.addEventListener("animationend", function () {
+      el.remove();
+      floatyCount--;
+    });
+  }
+
+  function startFloatyLoop() {
+    spawnFloaty();
+    setInterval(spawnFloaty, 900);
+  }
+
+  /* ---------- confetti burst on tap ---------- */
+  var CONFETTI_COLORS = [COLORS.yellow, COLORS.babyBlue, COLORS.white];
+  function burstConfetti(x, y) {
+    var count = 26;
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement("div");
+      el.className = "confetti";
+      var angle = Math.random() * Math.PI * 2;
+      var distance = 60 + Math.random() * 160;
+      var cx = Math.cos(angle) * distance;
+      var cy = Math.sin(angle) * distance - 40;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      el.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+      el.style.setProperty("--cx", cx.toFixed(0) + "px");
+      el.style.setProperty("--cy", cy.toFixed(0) + "px");
+      el.style.setProperty("--cr", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      el.style.animationDuration = (0.9 + Math.random() * 0.6).toFixed(2) + "s";
+      document.body.appendChild(el);
+      (function (node) {
+        node.addEventListener("animationend", function () { node.remove(); });
+      })(el);
+    }
+  }
+
+  /* ---------- optional gentle music (gated behind button, no autoplay) ---------- */
+  var audioCtx = null;
+  var musicOn = false;
+  var musicNodes = [];
+  var musicBtn = document.getElementById("musicBtn");
+
+  function playTone(freq, startTime, duration, gainPeak) {
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.15);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+    musicNodes.push(osc);
+  }
+
+  var MUSIC_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0]; // C D E G A - pentatonic, gentle
+  var musicLoopTimer = null;
+
+  function scheduleMusicLoop() {
+    if (!musicOn) return;
+    var now = audioCtx.currentTime;
+    for (var i = 0; i < 4; i++) {
+      var note = MUSIC_SCALE[Math.floor(Math.random() * MUSIC_SCALE.length)];
+      playTone(note, now + i * 0.9, 0.85, 0.045);
+    }
+    musicLoopTimer = setTimeout(scheduleMusicLoop, 3600);
+  }
+
+  function toggleMusic() {
+    if (!musicOn) {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicOn = true;
+      musicBtn.textContent = "🔊";
+      scheduleMusicLoop();
+    } else {
+      musicOn = false;
+      musicBtn.textContent = "🔇";
+      if (musicLoopTimer) clearTimeout(musicLoopTimer);
+    }
+  }
+
+  musicBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    toggleMusic();
+  });
+
+  /* ---------- interaction: tap anywhere ---------- */
+  sky.addEventListener("click", function (e) {
+    var x = e.clientX;
+    var y = e.clientY;
+    burstConfetti(x, y);
+    jumpCritters();
+  });
+  sky.addEventListener(
+    "touchstart",
+    function (e) {
+      var t = e.changedTouches[0];
+      burstConfetti(t.clientX, t.clientY);
+      jumpCritters();
+    },
+    { passive: true }
+  );
+
+  /* ---------- init ---------- */
+  buildHeadline();
+  buildStars(22);
+  buildClouds();
+  buildCritters();
+  startMessageLoop();
+  startFloatyLoop();
+
+  setTimeout(jumpCritters, 1900);
+})();
+</script>
+</body>
+</html>
